@@ -51,7 +51,7 @@
               <td>{{ task.created_at }}</td>
               <td>{{ task.due_date }}</td>
               <td>{{ task.assigned_to.username }}</td>
-              <td>{{ task.status }}</td>
+              <td class="{% if task.status == 'Pending' %}text-secondary{% elif task.status == 'In Progress' %}text-warning{% elif task.status == 'Completed' %}text-success{% endif %}">{{ task.status }}</td>
             </tr>
           {% endfor %}
         </tbody>
@@ -100,23 +100,23 @@
         <tbody>
           <tr>
             <td>
-              <div style="min-height: 300px;">
+              <div style="min-height: 300px;" ondragover="dragOver(event)" ondrop="dropHandler(event)" id="Pending">
                 {% for task in pending_tasks %}
-                  <span class="fs-6 badge rounded-pill bg-secondary">{{ task.title }}</span>
+                  <span id="{{task.id}}" draggable="true" ondragstart="startDrag(event)" class="fs-6 badge rounded-pill bg-secondary">{{ task.title }}</span>
                 {% endfor %}
               </div>
             </td>
             <td>
-              <div style="min-height: 300px;">
+              <div style="min-height: 300px;" ondragover="dragOver(event)" ondrop="dropHandler(event)" id="In Progress">
                 {% for task in in_progress_tasks %}
-                  <span class="fs-6 badge rounded-pill bg-warning">{{ task.title }}</span>
+                  <span id="{{task.id}}" draggable="true" ondragstart="startDrag(event)" class="fs-6 badge rounded-pill bg-warning">{{ task.title }}</span>
                 {% endfor %}
               </div>
             </td>
             <td>
-              <div style="min-height: 300px;">
+              <div style="min-height: 300px;" ondragover="dragOver(event)" ondrop="dropHandler(event)" id="Completed">
                 {% for task in completed_tasks %}
-                  <span class="fs-6 badge rounded-pill bg-success">{{ task.title }}</span>
+                  <span id="{{task.id}}" draggable="true" ondragstart="startDrag(event)" class="fs-6 badge rounded-pill bg-success">{{ task.title }}</span>
                 {% endfor %}
               </div>
             </td>
@@ -138,6 +138,32 @@
             document.getElementById('search_users_list').innerHTML = data.map(user => `<option value="${user}">${user}</option>`).join('')
           })
       })
+
+      function startDrag(event) {
+        event.dataTransfer.setData('text', event.target.id);
+      }
+
+      function dragOver(event) {
+        event.preventDefault();
+      }
+
+      function dropHandler(event) {
+        event.preventDefault();
+        const taskId = event.dataTransfer.getData('text');
+        const task = document.getElementById(taskId);
+        task.classList.remove('bg-secondary', 'bg-warning', 'bg-success');
+        const targetColumn = event.target;
+        targetColumn.appendChild(task);
+        task.classList.add(targetColumn.id == 'Pending' ? 'bg-secondary' : targetColumn.id == 'In Progress' ? 'bg-warning' : 'bg-success');
+        fetch("{% url 'task_update_status' 'taskId' %}".replace('taskId', taskId), {
+          method: 'POST',
+          body: JSON.stringify({ status: targetColumn.id }),
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}',
+          }
+        });
+      }
     </script>
   {% endif %}
 {% endblock %}

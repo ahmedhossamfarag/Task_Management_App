@@ -1,5 +1,6 @@
 from datetime import datetime
-from django.http import HttpResponseForbidden, JsonResponse
+import json
+from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import redirect, render
 from django.contrib.auth.decorators import login_required
 from myapp.models import Project, ProjectForm, Task, TaskForm
@@ -125,11 +126,13 @@ def update_status(request, task_id):
     task = Task.objects.get(pk=task_id)
     if not request.user == task.assigned_to:
         return HttpResponseForbidden("You do not have permission to update the status of this task.")
-    if request.POST['status'] not in ['Pending', 'In Progress', 'Completed']:
+    data = json.loads(request.body)
+    status = data.get('status')
+    if status not in ['Pending', 'In Progress', 'Completed']:
         return HttpResponseForbidden("Invalid status.")
-    task.status = request.POST['status']
+    task.status = status
     task.save()
-    return redirect('task_detail', task_id=task_id)
+    return HttpResponse(status=200)
 
 
 def search_users(request):

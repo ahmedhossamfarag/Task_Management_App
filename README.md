@@ -60,10 +60,6 @@ A Task Management Web App where users can:
 
 - Drag & drop tasks between columns (Pending, In Progress, Completed).
 
-#### Notifications
-
-- Email notification when assigned to a task.
-
 
 ## Tech & Tools
 

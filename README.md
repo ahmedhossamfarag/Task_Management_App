@@ -8,29 +8,27 @@ A Task Management Web App where users can:
 
 - Register/Login (authentication).
 
-- Create, edit, and delete tasks.
+- Create, edit tasks.
 
 - Organize tasks into projects/boards.
 
 - Assign tasks to themselves or others.
 
-- Track task status (To-Do, In Progress, Done).
+- Track task status (Pending, In Progress, Completed).
 
 ## Features
 ### Core Features
 #### User Authentication
 
-- Signup, login, logout, password reset.
-
-- Profile page (username, email, avatar).
+- Signup, login, logout.
 
 #### Tasks
 
-- Create, edit, delete tasks.
+- Create, edit tasks.
 
-- Fields: title, description, status, due date, priority.
+- Fields: title, description, status, due date.
 
-- Default statuses: To Do, In Progress, Done.
+- Default statuses: Pending, In Progress, Completed.
 
 #### Projects / Boards
 
@@ -48,47 +46,33 @@ A Task Management Web App where users can:
 
 #### Multi-User Projects
 
-- Project owner can invite others (by email/username).
+- Project owner can add others (by username).
 
-- Permissions: Admin (edit everything), Member (edit assigned tasks).
+- Permissions: Owner (edit everything), Member (edit assigned tasks).
 
 - Assignments
 
 - Assign tasks to project members.
 
-- Filter tasks by assigned user.
-
 ### Nice-to-Have
 
 #### Kanban Board View
 
-- Drag & drop tasks between columns (To Do → Done).
+- Drag & drop tasks between columns (Pending, In Progress, Completed).
 
 #### Notifications
 
 - Email notification when assigned to a task.
 
-- On-site notifications for task updates.
-
-#### REST API
-
-- Expose endpoints for projects and tasks.  
-        Example: /api/tasks/ → returns JSON.
-
-#### Search & Filters
-
-- Filter tasks by status, due date, assignee.
 
 ## Tech & Tools
 
-Backend: Django + Django REST Framework (later).
+Backend: Django.
 
-Frontend: Django Templates (start simple). Later you can add React/Vue if you like.
+Frontend: Django Templates
 
-Database: SQLite (dev) → PostgreSQL (prod).
+Database: SQLite
 
 Auth: Django’s built-in auth.
 
-Styling: TailwindCSS or Bootstrap (keep it clean).
-
-Deployment: Render / Railway / Heroku (free & simple).
+Styling: Bootstrap.

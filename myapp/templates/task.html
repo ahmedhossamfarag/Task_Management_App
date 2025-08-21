@@ -1,2 +1,17 @@
-{% extends "layout.html" %}
-{% block content %}{% endblock content %}
+{% extends 'layout.html' %}
+{% block content %}
+  <div class="container mt-5">
+    <h3>{{ task.title }}</h3>
+    <p class="fw-light fst-italic">{{ task.description }}</p>
+    <p>Due Date: {{ task.due_date }}</p>
+    <p>Assignee: {{ task.assigned_to.username }}</p>
+    <p>Status: {{ task.status }}</p>
+
+    <div class="d-flex gap-3">
+      <a href="{% url 'project_detail' task.project.id %}" class="btn btn-primary">View Project</a>
+      {% if can_edit %}
+        <a href="{% url 'task_edit' task.id %}" class="btn btn-primary">Edit</a>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

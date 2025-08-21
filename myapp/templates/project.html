@@ -1,2 +1,143 @@
-{% extends "layout.html" %}
-{% block content %}{% endblock content %}
+{% extends 'layout.html' %}
+{% block content %}
+  <div class="container">
+    <div class="text-center">
+      <h2>
+        {{ project.name }}
+        {% if can_edit %}
+          <a href="{% url 'project_edit' project.id %}" class="btn btn-outline-primary text-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 -0.5 21 21" version="1.1">
+              <title>edit_fill [#1480]</title>
+              <desc>Created with Sketch.</desc>
+              <defs></defs>
+              <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                <g id="Dribbble-Light-Preview" transform="translate(-59.000000, -400.000000)" fill="#000000">
+                  <g id="icons" transform="translate(56.000000, 160.000000)">
+                    <path d="M3,260 L24,260 L24,258.010742 L3,258.010742 L3,260 Z M13.3341,254.032226 L9.3,254.032226 L9.3,249.950269 L19.63095,240 L24,244.115775 L13.3341,254.032226 Z" id="edit_fill-[#1480]"></path>
+                  </g>
+                </g>
+              </g>
+            </svg>
+          </a>
+        {% endif %}
+      </h2>
+      <p class="fw-light">{{ project.description }}</p>
+    </div>
+    <div>
+      <div class="d-flex justify-content-between p-3">
+        <h4>Tasks</h4>
+        {% if can_edit %}
+          <a href="{% url 'task_new' project.id %}" class="btn btn-primary">Create New Task</a>
+        {% endif %}
+      </div>
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th scope="col">Title</th>
+            <th scope="col">Description</th>
+            <th scope="col">Created At</th>
+            <th scope="col">Due Date</th>
+            <th scope="col">Assignee</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for task in tasks %}
+            <tr>
+              <td>
+                <a href="{% url 'task_detail' task.id %}">{{ task.title }}</a>
+              </td>
+              <td>{{ task.description }}</td>
+              <td>{{ task.created_at }}</td>
+              <td>{{ task.due_date }}</td>
+              <td>{{ task.assigned_to.username }}</td>
+              <td>{{ task.status }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-5">
+      <h4>Members</h4>
+      <div class="d-flex gap-3">
+        {% for member in members %}
+          <span class="fs-6 badge rounded-pill bg-primary">{{ member.username }}</span>
+        {% endfor %}
+      </div>
+      {% if can_edit %}
+        <div class="my-3">
+          <form method="POST" class="d-flex flex-column g-3 align-items-stretch" action="{% url 'project_member_add' project.id %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <div class="input-group mb-3">
+                <span class="input-group-text" id="basic-addon1">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 16 16" fill="none">
+                    <path d="M8 7C9.65685 7 11 5.65685 11 4C11 2.34315 9.65685 1 8 1C6.34315 1 5 2.34315 5 4C5 5.65685 6.34315 7 8 7Z" fill="#000000" />
+                    <path d="M14 12C14 10.3431 12.6569 9 11 9H5C3.34315 9 2 10.3431 2 12V15H14V12Z" fill="#000000" />
+                  </svg>
+                </span>
+                <input name="username" list="search_users_list" id="user_search" type="text" class="form-control" placeholder="Username" aria-label="Username" aria-describedby="basic-addon1" />
+                <datalist id="search_users_list"></datalist>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Add</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="my-5">
+      <h4>Assigned Tasks</h4>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Peanding</th>
+            <th>In Progress</th>
+            <th>Completed</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div style="min-height: 300px;">
+                {% for task in pending_tasks %}
+                  <span class="fs-6 badge rounded-pill bg-secondary">{{ task.title }}</span>
+                {% endfor %}
+              </div>
+            </td>
+            <td>
+              <div style="min-height: 300px;">
+                {% for task in in_progress_tasks %}
+                  <span class="fs-6 badge rounded-pill bg-warning">{{ task.title }}</span>
+                {% endfor %}
+              </div>
+            </td>
+            <td>
+              <div style="min-height: 300px;">
+                {% for task in completed_tasks %}
+                  <span class="fs-6 badge rounded-pill bg-success">{{ task.title }}</span>
+                {% endfor %}
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if can_edit %}
+    <script>
+      document.getElementById('user_search').addEventListener('input', function () {
+        if (!this.value) {
+          document.getElementById('search_users_list').innerHTML = '';
+          return
+        }
+        fetch('{% url 'search_users' %}?q=' + this.value)
+          .then(response => response.json())
+          .then(data => {
+            document.getElementById('search_users_list').innerHTML = data.map(user => `<option value="${user}">${user}</option>`).join('')
+          })
+      })
+    </script>
+  {% endif %}
+{% endblock %}

@@ -125,8 +125,8 @@
       </table>
     </div>
   </div>
-  {% if can_edit %}
     <script>
+      {% if can_edit %}
       document.getElementById('user_search').addEventListener('input', function () {
         if (!this.value) {
           document.getElementById('search_users_list').innerHTML = '';
@@ -138,6 +138,7 @@
             document.getElementById('search_users_list').innerHTML = data.map(user => `<option value="${user}">${user}</option>`).join('')
           })
       })
+      {% endif %}
 
       function startDrag(event) {
         event.dataTransfer.setData('text', event.target.id);
@@ -165,5 +166,4 @@
         });
       }
     </script>
-  {% endif %}
 {% endblock %}

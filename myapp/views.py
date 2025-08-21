@@ -78,9 +78,11 @@ def task_form(request, project_id=None, task_id=None):
                 return HttpResponseForbidden("You do not have permission to edit this task.")
             form = TaskForm(request.POST, instance=instance)
             if form.is_valid():
-                form.save(commit=False)
-                form.updated_at = datetime.now()
-                form.save()
+                task = form.save(commit=False)
+                task.updated_at = datetime.now()
+                task.save()
+                if task.assigned_to:
+                    assign_perm('view_task', task.assigned_to, task)
                 return redirect('task_detail', task_id=task_id)
             project = instance.project
         else:
